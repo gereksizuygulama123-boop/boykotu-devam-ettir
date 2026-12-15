@@ -64,7 +64,7 @@ button{border:0;cursor:pointer;min-height:44px;border-radius:16px;touch-action:m
 <p id="nmsg" role="status"></p>
 <button class="big" id="start" disabled>Yükleniyor…</button>
 <section class="board" id="board" hidden><h2>En yüksek skorlar</h2><div class="nakis"></div><ol id="top"></ol></section>
-<div class="row"><button class="soft" id="snd" aria-pressed="true">Ses açık</button><button class="soft" id="tolist">Listeyi öğren</button><button class="soft" id="toadmin">Yönetici</button></div>
+<div class="row"><button class="soft" id="snd" aria-pressed="true">Ses açık</button><button class="soft" id="tolist">Listeyi öğren</button><button class="soft" id="gonder" hidden style="background:var(--sun)"></button><button class="soft" id="toadmin">Yönetici</button></div>
 <p id="src" style="font-size:15px"></p>
 </main>
 
@@ -477,6 +477,11 @@ function end(){
 }
 $('start').onclick=basla;$('quit').onclick=end;
 
+const kendi=Object.entries(yerel).filter(([,u])=>String(u).startsWith('data:')&&url(u));
+if(kendi.length){const b=$('gonder');b.hidden=false;b.textContent='Eklediğim '+kendi.length+' resmi gönder';
+ b.onclick=async()=>{const f=new File([kendi.map(([k,u])=>k+' '+u).join('\n')],'boykot-resimlerim.txt',{type:'text/plain'});
+  if(navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);$('nmsg').textContent='Dosya indirildi: boykot-resimlerim.txt. Claude sohbetine ekle.'}}
 /* resim açılmazsa çizime dön */
 document.addEventListener('error',e=>{const m=e.target;if(!m.matches?.('img.pic[data-b]'))return;const q=B[m.dataset.b],ok=m.dataset.o==='1';delete foto[anahtar(q,ok)];m.outerHTML=item(q,ok)},true);
 /* oyunda beklememek için fotoğrafları önden, sırayla indir */
