@@ -54,7 +54,7 @@ button{border:0;cursor:pointer;min-height:44px;border-radius:16px;touch-action:m
 <use href="#agac" x="232" y="735"/><use href="#agac" transform="translate(575 742) scale(1.12)"/><use href="#agac" transform="translate(70 728) scale(.9)"/><use href="#agac" transform="translate(735 725) scale(.95)"/>
 </svg>
 <main class="home" id="home">
-<svg class="octo" viewBox="0 0 400 290" role="img" aria-label="Kubbetü’s-Sahra, zeytin ağacı ve gülümseyen karpuz dilimi"><path fill="#0f5a2e" d="M0 290c20-52 110-66 200-66s180 14 200 66z"/><g transform="translate(-196 -393)"><path fill="#f4efe3" d="M300 640v-72h200v72z"/><path fill="#2f80b8" d="M300 590h200v24H300z"/><g fill="#f4efe3"><path d="M312 593h8v18h-8zM348 593h8v18h-8zM444 593h8v18h-8zM480 593h8v18h-8z"/></g><path fill="#1f5f8f" d="M340 538h120v30H340z"/><path fill="url(#gd)" d="M336 540c-6-52 32-78 64-92 32 14 70 40 64 92z"/><path fill="none" stroke="#e39a12" stroke-width="5" stroke-linecap="round" d="M400 448v-14"/><path fill="#ffd23f" d="M406 411a12 12 0 1 0 5 18 10 10 0 0 1-5-18z"/><path fill="#171412" d="M386 640v-32a14 14 0 0 1 28 0v32z"/></g><use href="#agac" transform="translate(66 272) scale(1.2)"/><g transform="translate(212 122) scale(.78)"><g class="hop"><use href="#octo"/></g></g></svg>
+<svg class="octo" viewBox="0 0 400 290" role="img" aria-label="Kubbetü’s-Sahra, zeytin ağacı ve gülümseyen karpuz dilimi"><path fill="#0f5a2e" d="M0 290c20-52 110-66 200-66s180 14 200 66z"/><g transform="translate(-196 -393)"><path fill="#e6c98c" d="M300 640v-72h200v72z"/><path fill="#d8b36a" d="M300 590h200v24H300z"/><g fill="#b98f48"><path d="M312 593h8v18h-8zM348 593h8v18h-8zM444 593h8v18h-8zM480 593h8v18h-8z"/></g><path fill="#cda353" d="M340 538h120v30H340z"/><path fill="url(#gd)" d="M336 540c-6-52 32-78 64-92 32 14 70 40 64 92z"/><path fill="none" stroke="#e39a12" stroke-width="5" stroke-linecap="round" d="M400 448v-14"/><path fill="#ffd23f" d="M406 411a12 12 0 1 0 5 18 10 10 0 0 1-5-18z"/><path fill="#8a6430" d="M386 640v-32a14 14 0 0 1 28 0v32z"/></g><use href="#agac" transform="translate(66 272) scale(1.2)"/><g transform="translate(212 122) scale(.78)"><g class="hop"><use href="#octo"/></g></g></svg>
 <p id="marka">Boykotu Devam Ettir</p>
 <h1 id="ht">Boykotu Devam Ettir</h1>
 <div class="res" id="res" hidden></div>
@@ -176,6 +176,7 @@ input[type=text],input[type=number]{width:100%;min-height:48px;border:2px solid 
 .fu{position:relative;display:block;text-align:center;border-radius:16px;border:3px solid var(--ok);padding:8px;cursor:pointer;font-weight:700;line-height:1.2}
 .fu.no{border-color:var(--coral)}.fu svg,.fu img{display:block;width:100%;height:96px;object-fit:contain}.fu svg{opacity:.4}
 .fu input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.fu:focus-within{outline:4px solid var(--sun)}.fu small{display:block;font-size:14px;font-weight:500}
+.fc a{display:block;text-align:center;padding:10px 4px;font-weight:700;color:#0a5a34}
 .fc button{width:100%;margin-top:4px;background:#d3eedd}
 .gate{min-height:100%;display:grid;place-content:center;padding:16px}.gate form{width:min(92vw,360px)}
 </style>
@@ -199,7 +200,7 @@ input[type=text],input[type=number]{width:100%;min-height:48px;border:2px solid 
 <p class="msg" id="sm" role="status"></p></section>
 <label class="ch"><input type="checkbox" id="c1">Doğru cevabın yerini karıştır (kapalıyken hep altta)</label>
 <label class="ch"><input type="checkbox" id="c2">Hazır boykot sorularını da sor</label>
-<section class="ft"><h2 style="font-size:24px">Ürün fotoğrafları</h2><p>Ürüne dokun, ambalajının fotoğrafını seç. Hemen kaydolur ve oyunda çizimin yerine çıkar. Logosu net görünen bir fotoğraf seç ve iki ürüne de ekle.</p><p class="msg" id="fs" role="status"></p><div id="fl"></div></section>
+<section class="ft"><h2 style="font-size:24px">Ürün fotoğrafları</h2><p>“Görsel ara” ile ürünün resmini bul, telefonuna kaydet. Sonra ürüne dokunup o resmi seç. Hemen kaydolur ve oyunda çizimin yerine çıkar. Logosu net görünen bir fotoğraf seç ve iki ürüne de ekle.</p><p class="msg" id="fs" role="status"></p><div id="fl"></div></section>
 <form id="qf"><h2 id="fh" style="font-size:24px">Yeni soru</h2>
 <label class="t" for="qt">Soru<input type="text" id="qt" maxlength="80" placeholder="Örneğin: Hangi bisküviyi seçelim?" autocomplete="off"></label>
 <div class="slots">
@@ -287,7 +288,7 @@ oyun:c=>`<g stroke="#0002" stroke-width="1.500"><path fill="${c}" d="M14 60h44v3
 const anahtar=(q,ok)=>q[0]+'-'+(ok?q[5]:q[2]).toLowerCase().normalize('NFD').replace(/ı/g,'i').replace(/[^a-z0-9]/g,'');
 let foto={};
 const item=(q,ok)=>foto[anahtar(q,ok)]?'<img class="pic" alt="" loading="lazy" draggable="false" src="'+url(foto[anahtar(q,ok)])+'">':'<svg class="pic" viewBox="0 0 100 100" aria-hidden="true">'+shape[q[0]](ok?q[6]:q[3])+'</svg>';
-let hazir=true,karisik=false;try{hazir=localStorage.getItem('hazir')!=='0';karisik=localStorage.getItem('karisik')==='1'}catch{}
+let hazir=true,karisik=true;try{hazir=localStorage.getItem('hazir')!=='0';karisik=localStorage.getItem('karisik')!=='0'}catch{}
 let qs=[],db=null,assets=null,shared=[],local=[],mine="",loaded=false,loadErr=false,sound=true;
 try{local=JSON.parse(localStorage.getItem('scores60')||'[]');sound=localStorage.getItem('snd')!=='0'}catch{}
 const keep=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
@@ -516,6 +517,7 @@ function reset(){edit=null;pics={r:null,w:null};prev('r');prev('w');$('qt').valu
 $('cancel').onclick=()=>{reset();$('fm').textContent=''};
 /* ürün fotoğrafları */
 let fbusy=false;
+const turAd={kola:'kola',suyu:'meyve suyu',cips:'cips',buz:'dondurma',krem:'kakaolu fındık kreması',cik:'çikolata',macun:'diş macunu',su:'şişe su',oyun:'oyuncak',bul:'bulaşık deterjanı',toz:'çamaşır deterjanı',yum:'yumuşatıcı',csu:'çamaşır suyu',spr:'temizleyici sprey',smp:'şampuan',sab:'sabun',bez:'bebek bezi',cay:'çay',gaz:'gazlı içecek',yog:'yoğurt',bly:'bulyon'};
 function fotolar(){
  const hepsi=B.flatMap(q=>[anahtar(q,false),anahtar(q,true)]),n=hepsi.filter(k=>foto[k]).length;
  if(!fbusy)$('fs').textContent=n+' / '+hepsi.length+' fotoğraf eklendi';
@@ -523,6 +525,7 @@ function fotolar(){
   for(const ok of [false,true]){const k=anahtar(q,ok),ad=ok?q[5]:q[2],c=document.createElement('div');c.className='fc';
    c.innerHTML='<label class="fu'+(ok?'':' no')+'">'+item(q,ok)+kacis(ad)+'<small>'+(foto[k]?'Değiştir':'Fotoğraf ekle')+'</small><input type="file" accept="image/*" id="f-'+k+'" aria-label="'+kacis(ad)+' fotoğrafı"></label>';
    c.querySelector('input').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)fotoKoy(k,ad,f)};
+   const ara=document.createElement('a');ara.target='_blank';ara.rel='noopener';ara.textContent='Görsel ara';ara.href='https://www.google.com/search?udm=2&q='+encodeURIComponent(ad+' '+turAd[q[0]]+' ürün');c.append(ara);
    if(foto[k]){const b=document.createElement('button');b.className='soft';b.textContent='Kaldır';b.onclick=()=>fotoSil(k,ad);c.append(b)}
    d.append(c)}return d}));
 }
