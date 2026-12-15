@@ -313,29 +313,35 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[
 const show=id=>{for(const s of ['home','game','gate','admin','ogr'])$(s).hidden=s!==id;scrollTo(0,0)};
 
 /* ses */
-/* tok, ahşap çan (marimba) tınısı: kalın nota + kısa vuruş, hepsi yumuşatıcı süzgeçten geçer */
+/* oyuncak ksilofon tınısı: parlak ama keskin uçları yumuşatılmış */
 let ac,ana;
 function ses(){if(!sound)return false;try{if(!ac){ac=new AudioContext();const c=ac.createDynamicsCompressor(),l=ac.createBiquadFilter(),e=ac.createDelay(),g=ac.createGain(),k=ac.createBiquadFilter();
-  l.type='lowpass';l.frequency.value=1900;l.Q.value=.3;k.type='lowpass';k.frequency.value=900;e.delayTime.value=.13;g.gain.value=.2;
+  l.type='lowpass';l.frequency.value=5200;l.Q.value=.3;k.type='lowpass';k.frequency.value=2200;e.delayTime.value=.13;g.gain.value=.2;
   ana=ac.createGain();ana.gain.value=1;ana.connect(l).connect(c).connect(ac.destination);l.connect(e).connect(k).connect(g).connect(c);g.connect(e)}
  ac.resume?.();return true}catch{return false}}
 function osc(f,s,d,v,type='sine',at=.008){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v,s+at);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g).connect(ana);o.start(s);o.stop(s+d+.02)}
-function tone(f,t=0,d=.35,v=.3){if(!ses())return;try{const s=ac.currentTime+t;osc(f,s,d,v);osc(f*2,s,d*.5,v*.22);osc(f*4,s,.06,v*.14)}catch{}}
-function drum(t=0,v=.45){if(!ses())return;try{const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.frequency.setValueAtTime(150,s);o.frequency.exponentialRampToValueAtTime(62,s+.14);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+.24);o.connect(g).connect(ana);o.start(s);o.stop(s+.25)}catch{}}
 /* Tırmanan ses: hep aynı tını, her doğruda gamın bir üst basamağı.
    Oktav katmanları sayesinde ses çok uzun seride de yükseliyor duyulur ama tizleşmez:
-   üstteki katman kısılırken alttan yenisi girer, ağırlık merkezi 620 Hz'i geçmez. */
+   üstteki katman kısılırken alttan yenisi girer, ağırlık merkezi 880 Hz'i geçmez. */
 const yari=n=>[0,2,4,5,7,9,11][n%7]+12*Math.floor(n/7);
-function basamak(n,t=0,v=1,d=.42){if(!ses())return;try{const s=ac.currentTime+t,f=165*2**(yari(n)/12),orta=Math.min(Math.log2(f),Math.log2(620));
- for(let k=-8;k<=1;k++){const x=f*2**k,w=Math.exp(-(((Math.log2(x)-orta)/.62)**2));if(x<90||x>1300||w<.03)continue;osc(x,s,d,.34*w*v);osc(x*2,s,d*.4,.05*w*v)}}catch{}}
+function basamak(n,t=0,v=1,d=.42){if(!ses())return;try{const s=ac.currentTime+t,f=294*2**(yari(n)/12),orta=Math.min(Math.log2(f),Math.log2(880));
+ for(let k=-8;k<=1;k++){const x=f*2**k,w=Math.exp(-(((Math.log2(x)-orta)/.55)**2));if(x<150||x>1700||w<.04)continue;
+  osc(x,s,d,.3*w*v,'sine',.004);osc(x*3,s,d*.28,.06*w*v,'sine',.003);osc(x*2,s,d*.5,.05*w*v,'triangle',.004)}
+ pit(f,s,v)}catch{}}
+/* "pıt": her notanın başındaki minik baloncuk sesi */
+function pit(f,s,v){const o=ac.createOscillator(),g=ac.createGain(),x=Math.min(f,700);o.frequency.setValueAtTime(x*.6,s);o.frequency.exponentialRampToValueAtTime(x*1.5,s+.045);g.gain.setValueAtTime(.1*v,s);g.gain.exponentialRampToValueAtTime(.001,s+.06);o.connect(g).connect(ana);o.start(s);o.stop(s+.07)}
+/* yay gibi kayan ses: boing */
+function boing(t=0){if(!ses())return;try{const s=ac.currentTime+t,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';
+ o.frequency.setValueAtTime(330,s);[210,290,180,235,165].forEach((x,i)=>o.frequency.exponentialRampToValueAtTime(x,s+.08*(i+1)));
+ g.gain.setValueAtTime(.26,s);g.gain.exponentialRampToValueAtTime(.001,s+.48);o.connect(g).connect(ana);o.start(s);o.stop(s+.5)}catch{}}
 /* bir basamak: bulunduğun nota, ardından bir üstü */
-const good=n=>{basamak(n-1,0,.75,.22);basamak(n,.1,1,.5)};
-/* seviye atlama: aynı sesle son basamaklara koşarak çıkış */
-function fanfare(n){const a=Math.max(0,n-4);drum(0,.4);for(let k=a;k<=n+1;k++)basamak(k,.3+(k-a)*.085,.8,.3);basamak(n+2,.3+(n+2-a)*.085,1,.9)}
-/* yanlış: çıktığın yerden aşağı iniş */
-function dusus(n){const a=Math.min(n,14),k=Math.min(5,a+1);for(let i=0;i<k;i++)basamak(Math.round(a-a*i/Math.max(1,k-1)),i*.085,.7,.2);drum(k*.085,.45)}
+const good=n=>{basamak(n-1,0,.7,.2);basamak(n,.09,1,.48)};
+/* seviye atlama: aynı sesle son basamaklara koşarak çıkış, tepede üçlü pırıltı */
+function fanfare(n){const a=Math.max(0,n-4);for(let k=a;k<=n+1;k++)basamak(k,.3+(k-a)*.075,.75,.26);const z=.3+(n+2-a)*.075;basamak(n+2,z,.95,.8);basamak(n+4,z+.09,.55,.6);basamak(n+6,z+.18,.45,.7)}
+/* yanlış: çıktığın yerden hoplayarak iniş ve boing */
+function dusus(n){const a=Math.min(n,14),k=Math.min(4,a+1);for(let i=0;i<k;i++)basamak(Math.round(a-a*i/Math.max(1,k-1)),i*.08,.6,.16);boing(k*.08)}
 const sndLabel=()=>{$('snd').textContent=sound?'Ses açık':'Ses kapalı';$('snd').setAttribute('aria-pressed',sound)};
-$('snd').onclick=()=>{sound=!sound;keep('snd',sound?1:0);sndLabel();tone(330)};
+$('snd').onclick=()=>{sound=!sound;keep('snd',sound?1:0);sndLabel();basamak(4)};
 
 /* skor tablosu */
 const low=n=>String(n).trim().toLocaleLowerCase('tr');
@@ -466,17 +472,17 @@ function pick(b,ok){
 function tick(){
  const n=performance.now();if(!document.hidden&&n>frozen)left-=Math.min(n-last,300);last=n;
  const s=Math.max(0,Math.ceil(left/1000));const t=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
- if($('clock').textContent!==t){$('clock').textContent=t;if(s<=5&&s>0)tone(294,0,.14,.25)}
+ if($('clock').textContent!==t){$('clock').textContent=t;if(s<=5&&s>0)basamak(2,0,.6,.12)}
  $('air').style.height=Math.max(0,left/TOTAL*100)+'%';$('side').classList.toggle('low',s<=Math.min(15,TOTAL/4000));
  if(left<=0)end();
 }
-function start(){run++;score=streak=hits=miss=top_=0;left=TOTAL=sure*1000;frozen=0;$('boom').hidden=true;$('fx').replaceChildren();P=[];cur=null;deck=[];last=performance.now();$('say').textContent='';show('game');yuz('normal');hud();next();clearInterval(timer);timer=setInterval(tick,100);tick();tone(220);tone(330,.12,.5)}
+function start(){run++;score=streak=hits=miss=top_=0;left=TOTAL=sure*1000;frozen=0;$('boom').hidden=true;$('fx').replaceChildren();P=[];cur=null;deck=[];last=performance.now();$('say').textContent='';show('game');yuz('normal');hud();next();clearInterval(timer);timer=setInterval(tick,100);tick();basamak(0,0,.8);basamak(2,.11,.8);basamak(4,.22,1,.6)}
 function end(){
  clearInterval(timer);run++;left=0;
  const rec=score>0&&score>(ranks()[0]?.score||0);mine='';$('nmsg').textContent='';$('nb').hidden=false;$('home').classList.add('son');
  $('ht').textContent=rec?'Yeni rekor!':'Süre bitti!';$('res').hidden=false;$('res').textContent=score;
  $('hp').textContent=hits+' doğru, '+miss+' yanlış. En uzun seri: '+top_;
- home();board();show('home');if(score>0)kaydet(oyuncu,score);[220,277,330,440].forEach((f,i)=>tone(f,i*.15,.7,.26));
+ home();board();show('home');if(score>0)kaydet(oyuncu,score);[0,2,4,7,4,7].forEach((k,i)=>basamak(k,i*.13,.85,i>4?.9:.35));
  $('start').disabled=true;setTimeout(home,900);
 }
 $('start').onclick=basla;$('quit').onclick=end;
