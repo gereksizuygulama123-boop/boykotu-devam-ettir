@@ -20,7 +20,7 @@ button{border:0;cursor:pointer;min-height:44px;border-radius:16px;touch-action:m
 .big:active{transform:translateY(4px);box-shadow:0 2px 0 #8f1322}.big:disabled{opacity:.6}
 .soft{background:#fff;color:var(--deep);font-weight:700;padding:6px 18px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style><style>#admin .ft:has(#fl),#qf,#lh,#list,label:has(#c2){display:none!important}</style>
+</style><style>#qf,#lh,#list,label:has(#c2){display:none!important}</style>
 </head><body>
 
 <style>
@@ -188,7 +188,18 @@ input[type=text],input[type=number]{width:100%;min-height:48px;border:2px solid 
 </style>
 <main class="admin" id="ogr" hidden><div><div class="top"><h1>Listeyi öğren</h1><button class="soft" id="oback">Geri</button></div>
 <p>Soldakiler boykot.co listesinde. Sağdakiler aynı sitede, çoğu kullanıcılardan gelen alternatif önerileri; bazı eşleşmeler aynı ürün türündeki önerilerden kuruldu. Liste 15 Aralık 2026 tarihlidir ve değişebilir. Fotoğrafı eklenmemiş ürünlerin çizimi temsilidir, gerçek ambalaj değildir.</p>
-<div id="pairs"></div></div></main>
+<div id="pairs"></div><p id="kaynak" hidden style="font-size:15px">Ürün fotoğraflarının bir kısmı <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a>, Open Beauty Facts ve Open Products Facts katılımcılarına aittir, <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.tr" target="_blank" rel="noopener">CC BY-SA 3.0</a> lisanslıdır.</p></div></main>
+<style>
+#sihir{position:fixed;inset:0;z-index:20;overflow-y:auto;background:var(--foam);padding:14px 14px 90px}#sihir>div{max-width:760px;margin:auto;display:grid;gap:10px}
+#wb{font-size:34px}#wr{display:grid;grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:10px}#wr button{background:#fff;border:3px solid #b7dcc4;padding:4px;height:150px}#wr img{width:100%;height:100%;object-fit:contain;display:block}
+#sihir form{padding:0;background:none;display:flex;gap:8px}#sihir input[type=text]{flex:1}#sihir .soft{background:#d3eedd}
+#sihir>.alt{max-width:none;margin:0;position:fixed;left:0;right:0;bottom:0;background:var(--deep);padding:10px 14px;display:flex;gap:10px;justify-content:center}.alt button{flex:1;max-width:240px}
+.ken{position:relative;display:inline-flex;align-items:center;min-height:44px;border-radius:16px;padding:6px 18px;font-weight:700;background:#d3eedd}.ken input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+</style>
+<section id="sihir" role="dialog" aria-label="Fotoğraf seç" hidden><div><div class="top"><h2 id="wb"></h2><button class="soft" id="wk">Kapat</button></div><p id="wn"></p>
+<form id="wf"><input type="text" id="wt" aria-label="Arama" autocomplete="off"><button class="soft">Ara</button></form><p class="msg" id="wm" role="status"></p><div id="wr"></div>
+<div class="row" style="justify-content:flex-start"><label class="ken">Kendi resmimi ekle<input type="file" id="wi" accept="image/*"></label><a id="wg" target="_blank" rel="noopener" style="padding:10px;color:#0a5a34;font-weight:700">Google’da ara</a></div></div>
+<div class="alt"><button class="soft" id="wp">Önceki</button><button class="soft" id="wa">Atla</button></div></section>
 <main class="gate" id="gate" hidden><form id="gf"><h2 style="font-size:28px">Yetişkin girişi</h2>
 <label class="t" for="ga"><span id="gq"></span><input id="ga" type="number" inputmode="numeric" autocomplete="off"></label>
 <p class="msg" id="gm"></p><div class="row"><button class="soft" type="button" id="gback" style="background:#d3eedd">Geri</button><button class="soft" style="background:var(--deep);color:#fff">Gir</button></div></form></main>
@@ -200,7 +211,7 @@ input[type=text],input[type=number]{width:100%;min-height:48px;border:2px solid 
 <p class="msg" id="sm" role="status"></p></section>
 <label class="ch"><input type="checkbox" id="c1">Doğru cevabın yerini karıştır (kapalıyken hep altta)</label>
 <label class="ch"><input type="checkbox" id="c2">Hazır boykot sorularını da sor</label>
-<section class="ft"><h2 style="font-size:24px">Ürün fotoğrafları</h2><p>“Görsel ara” ile ürünün resmini bul, telefonuna kaydet. Sonra ürüne dokunup o resmi seç. Hemen kaydolur ve oyunda çizimin yerine çıkar. Logosu net görünen bir fotoğraf seç ve iki ürüne de ekle.</p><p class="msg" id="fs" role="status"></p><div id="fl"></div></section>
+<section class="ft"><h2 style="font-size:24px">Ürün fotoğrafları</h2><p>Ürünler sırayla gelir, beğendiğin fotoğrafa dokunman yeter. Seçimlerin önce yalnızca bu cihazda görünür. Bitince listeyi kopyalayıp Claude’a gönder, herkeste görünsün.</p><div class="row" style="justify-content:flex-start"><button type="button" class="big" id="wac" style="font-size:20px;padding:8px 24px">Fotoğrafları seç</button><button type="button" class="soft" id="wc">Seçimleri kopyala</button></div><textarea id="wo" hidden readonly rows="4" aria-label="Seçim listesi" style="width:100%;font-size:16px"></textarea><p class="msg" id="fs" role="status"></p><div id="fl"></div></section>
 <form id="qf"><h2 id="fh" style="font-size:24px">Yeni soru</h2>
 <label class="t" for="qt">Soru<input type="text" id="qt" maxlength="80" placeholder="Örneğin: Hangi bisküviyi seçelim?" autocomplete="off"></label>
 <div class="slots">
@@ -286,7 +297,11 @@ cik:c=>`<path fill="#5b3220" d="M26 6h48v46H26z"/><path stroke="#7d4a30" stroke-
 macun:c=>`<path fill="#fff" stroke="#b9c4c0" stroke-width="2" d="M30 8h40l-6 66H36z"/><path fill="${c}" d="M31.500 24h37l-3 34h-31zM38 74h24v17H38z"/><path stroke="#b9c4c0" stroke-width="3" d="M30 10h40"/><path fill="#fff" d="M42 34q8-6 16 0 2 10-4 16-2-7-4-7t-4 7q-6-6-4-16z"/>`,
 oyun:c=>`<g stroke="#0002" stroke-width="1.500"><path fill="${c}" d="M14 60h44v30H14z"/><path fill="#ffd23f" d="M58 60h28v30H58z"/><path fill="#ee3346" d="M32 30h40v30H32z"/></g><path fill="#fff" d="M52 35l3 7 8 .5-6 5 2 7.500-7-4-7 4 2-7.500-6-5 8-.5z"/><circle cx="28" cy="75" r="8" fill="#fff" opacity=".8"/><path fill="#fff" opacity=".8" d="M72 66l9 17H63z"/>`};
 const anahtar=(q,ok)=>q[0]+'-'+(ok?q[5]:q[2]).toLowerCase().normalize('NFD').replace(/ı/g,'i').replace(/[^a-z0-9]/g,'');
-let foto={};
+const SABIT={};
+/* yalnızca açık lisanslı ürün fotoğrafı sunucuları ve bu cihazdan eklenen resimler kabul edilir */
+const url=u=>{if(/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(u))return u;try{const x=new URL(u);if(x.protocol==='https:'&&/^images\.open(food|beauty|products)facts\.org$/.test(x.hostname))return x.href.replace(/'/g,'%27')}catch{}return ''};
+let yerel={};try{yerel=JSON.parse(localStorage.getItem('foto')||'{}')||{}}catch{}
+let foto={...SABIT,...yerel};for(const k in foto)if(!foto[k]||!url(foto[k]))delete foto[k];
 const item=(q,ok)=>foto[anahtar(q,ok)]?'<img class="pic" alt="" loading="lazy" draggable="false" src="'+url(foto[anahtar(q,ok)])+'">':'<svg class="pic" viewBox="0 0 100 100" aria-hidden="true">'+shape[q[0]](ok?q[6]:q[3])+'</svg>';
 let hazir=true,karisik=true;try{hazir=localStorage.getItem('hazir')!=='0';karisik=localStorage.getItem('karisik')!=='0'}catch{}
 let qs=[],db=null,assets=null,shared=[],local=[],mine="",loaded=false,loadErr=false,sound=true;
@@ -294,7 +309,7 @@ try{local=JSON.parse(localStorage.getItem('scores60')||'[]');sound=localStorage.
 const keep=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 const rnd=n=>Math.floor(Math.random()*n);
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
-const url=id=>'/_blob/'+encodeURIComponent(id);
+
 const show=id=>{for(const s of ['home','game','gate','admin','ogr'])$(s).hidden=s!==id;scrollTo(0,0)};
 
 /* ses */
@@ -468,7 +483,7 @@ $('start').onclick=basla;$('quit').onclick=end;
 
 /* liste */
 const ciftler=()=>$('pairs').innerHTML=B.map(q=>'<div class="pr"><div>'+item(q,false)+'<strong>'+kacis(q[2])+'</strong><a href="https://www.boykot.co/d/'+q[4]+'" target="_blank" rel="noopener">Neden listede?</a></div><div>'+item(q,true)+'<strong>'+q[5]+'</strong><small>Alternatif</small></div></div>').join('');
-ciftler();
+ciftler();const kaynak=()=>$('kaynak').hidden=!Object.values(foto).some(u=>u.startsWith('https'));kaynak();
 $('tolist').onclick=()=>show('ogr');$('oback').onclick=()=>show('home');
 $('c1').checked=karisik;$('c2').checked=hazir;
 $('c1').onchange=e=>{karisik=e.target.checked;keep('karisik',karisik?1:0)};$('c2').onchange=e=>{hazir=e.target.checked;keep('hazir',hazir?1:0)};
@@ -501,10 +516,10 @@ $('aback').onclick=()=>{home();show('home')};
 
 /* yönetim */
 let edit=null,pics={r:null,w:null},busy=false;
-async function shrink(file){
+async function shrink(file,en=900){
  const u=URL.createObjectURL(file);
  try{const im=new Image();im.src=u;await im.decode();
-  const k=Math.min(1,900/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+  const k=Math.min(1,en/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
   c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));
   const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
   return await new Promise((y,n)=>c.toBlob(b=>b?y(b):n(new Error('boş')),'image/jpeg',.85))}
@@ -529,16 +544,51 @@ function fotolar(){
    if(foto[k]){const b=document.createElement('button');b.className='soft';b.textContent='Kaldır';b.onclick=()=>fotoSil(k,ad);c.append(b)}
    d.append(c)}return d}));
 }
-async function fotoKoy(k,ad,f){
- if(fbusy)return;
- if(!db||!assets){$('fs').textContent='Fotoğraf yükleme burada açık değil. Sayfayı, sahibi olan Claude hesabıyla aç.';return}
- fbusy=true;$('fs').textContent=ad+' kaydediliyor…';let yeni,m;
- try{const b=await shrink(f).catch(()=>{throw new Error('resim açılamadı, JPG veya PNG dene')});
-  yeni=(await assets.upload(b)).id;const eski=foto[k];await db.doc('photos/'+k).set({img:yeni});foto[k]=yeni;if(eski)drop(eski);m=ad+' fotoğrafı eklendi.'}
- catch(x){if(yeni)drop(yeni);m=ad+' kaydedilemedi: '+(x?.message||'bağlantıyı kontrol et')}
- fbusy=false;fotolar();ciftler();$('fs').textContent=m;
-}
-async function fotoSil(k,ad){if(fbusy||!db)return;fbusy=true;let m;try{const e=foto[k];await db.doc('photos/'+k).delete();delete foto[k];drop(e);m=ad+' fotoğrafı kaldırıldı.'}catch{m='Kaldırılamadı, tekrar dene.'}fbusy=false;fotolar();ciftler();$('fs').textContent=m}
+const fotoYaz=(k,v)=>{const y={...yerel};if(v)y[k]=v;else delete y[k];try{localStorage.setItem('foto',JSON.stringify(y))}catch{return false}
+ yerel=y;if(v)foto[k]=v;else{delete foto[k];if(SABIT[k])foto[k]=SABIT[k]}kaynak();return true};
+async function fotoKoy(k,ad,f){if(fbusy)return;fbusy=true;let m;
+ try{const b=await shrink(f,420),d=await new Promise((y,n)=>{const o=new FileReader;o.onload=()=>y(o.result);o.onerror=n;o.readAsDataURL(b)});m=fotoYaz(k,d)?ad+' fotoğrafı eklendi.':'Bu cihazda yer kalmadı.'}catch{m='Bu resim açılamadı. JPG veya PNG dene.'}
+ fbusy=false;fotolar();ciftler();$('fs').textContent=m}
+function fotoSil(k,ad){fotoYaz(k,'');fotolar();ciftler();$('fs').textContent=ad+' fotoğrafı kaldırıldı.'}
+
+/* sırayla fotoğraf seçme */
+const ozel={'Le Kola':'le cola','Lays':"lay's",'Mr.Muscle':'mr muscle','Hamidiye Su':'hamidiye','Buzdağı Su':'buzdağı','Bizim':'bizim mutfak'};
+const terim=(q,ad)=>q[0]==='krem'&&ad==='Torku'?'torku banada':q[0]==='cik'&&ad==='Torku'?'torku çikolata':ozel[ad]||ad;
+const sunucu=t=>['bul','toz','yum','csu','spr','oyun'].includes(t)?'openproductsfacts':['macun','smp','sab','bez'].includes(t)?'openbeautyfacts':'openfoodfacts';
+const sade=x=>String(x||'').toLowerCase().normalize('NFD').replace(/ı/g,'i').replace(/[^a-z0-9]/g,'');
+const sira=B.flatMap(q=>[[q,false],[q,true]]).map(([q,ok])=>({q,ok,k:anahtar(q,ok),ad:ok?q[5]:q[2]}));
+const bulunan=new Map();let zincir=Promise.resolve(),sonIstek=0,yer=0;
+const bekle=n=>new Promise(y=>setTimeout(y,n));
+async function iste(u){const c=new AbortController,t=setTimeout(()=>c.abort(),15000);try{const a=await fetch(u,{signal:c.signal});if(!a.ok)throw new Error(a.status);return await a.json()}finally{clearTimeout(t)}}
+/* kaynak dakikada 10 aramaya izin veriyor: istekler arası en az 6,5 saniye */
+function ara(t,s){const id=s+'|'+sade(t);if(bulunan.has(id))return bulunan.get(id);
+ const p=zincir.then(async()=>{const b=sonIstek+6500-Date.now();if(b>0)await bekle(b);sonIstek=Date.now();
+  const f='code,product_name,brands,countries_tags,image_front_url';let l;
+  try{const j=await iste('https://world.'+s+'.org/cgi/search.pl?action=process&json=1&search_simple=1&page_size=60&sort_by=unique_scans_n&fields='+f+'&search_terms='+encodeURIComponent(t));l=j.products}
+  catch(e){if(s!=='openfoodfacts')throw e;const j=await iste('https://search.openfoodfacts.org/search?page_size=60&fields='+f+'&q='+encodeURIComponent(t));l=j.hits}
+  const n=sade(t.split(' ').sort((a,b)=>b.length-a.length)[0]),g=new Set();
+  return (l||[]).map(x=>({u:url(x.image_front_url),a:String(x.product_name||''),m:[].concat(x.brands||'').join(' '),tr:(x.countries_tags||[]).some(c=>/turk/.test(c))}))
+   .filter(x=>x.u&&!g.has(x.u)&&g.add(x.u)&&sade(x.m+x.a).includes(n)).sort((a,b)=>b.tr-a.tr||sade(b.m).includes(n)-sade(a.m).includes(n)).slice(0,18)});
+ zincir=p.catch(()=>{});bulunan.set(id,p);p.catch(()=>bulunan.delete(id));return p}
+async function goster(t){const x=sira[yer],id=yer;
+ $('wb').textContent=x.ad;$('wn').textContent=(yer+1)+' / '+sira.length+' · '+turAd[x.q[0]]+(x.ok?' · listede değil':' · boykot listesinde')+(foto[x.k]?' · fotoğrafı var':'');
+ const te=t||terim(x.q,x.ad);$('wt').value=te;$('wr').replaceChildren();$('wm').textContent='Fotoğraflar aranıyor, birkaç saniye sürebilir…';
+ $('wg').href='https://www.google.com/search?udm=2&q='+encodeURIComponent(x.ad+' '+turAd[x.q[0]]+' ürün');$('wp').disabled=!yer;
+ let l;try{l=await ara(te,sunucu(x.q[0]))}catch{if(id===yer&&$('wt').value===te)$('wm').textContent='Kaynağa şu an ulaşılamadı. “Ara”ya basıp tekrar dene ya da atla.';return}
+ if(id!==yer||$('sihir').hidden||$('wt').value!==te)return;
+ $('wm').textContent=l.length?'Logosu en net görünene dokun, eklenip sıradakine geçer.':'Bu kaynakta bulunamadı. Aşağıdan kendi resmini ekle ya da atla.';
+ $('wr').replaceChildren(...l.map(p=>{const b=document.createElement('button');b.type='button';const m=new Image();m.alt=p.a||x.ad;m.onerror=()=>b.remove();m.src=p.u;b.append(m);b.onclick=()=>{if(fotoYaz(x.k,p.u))git(1);else $('wm').textContent='Bu cihazda yer kalmadı.'};return b}));
+ const s=sira[yer+1];if(s&&!t)ara(terim(s.q,s.ad),sunucu(s.q[0])).catch(()=>{})}
+function git(n){if(yer+n>=sira.length){kapat();return}yer=Math.max(0,yer+n);$('sihir').scrollTop=0;goster()}
+function kapat(){$('sihir').hidden=true;fotolar();ciftler()}
+$('wac').onclick=()=>{const i=sira.findIndex(x=>!foto[x.k]);yer=i<0?0:i;$('sihir').hidden=false;goster()};
+$('wk').onclick=kapat;$('wa').onclick=()=>git(1);$('wp').onclick=()=>git(-1);
+$('wf').onsubmit=e=>{e.preventDefault();const t=$('wt').value.trim();if(t){$('wt').blur();goster(t)}};
+$('wi').onchange=async e=>{const f=e.target.files[0],x=sira[yer];e.target.value='';if(!f)return;await fotoKoy(x.k,x.ad,f);if(yerel[x.k])git(1);else $('wm').textContent=$('fs').textContent};
+$('wc').onclick=async()=>{const a=Object.entries(yerel).filter(([,u])=>u.startsWith('https')),kendi=Object.keys(yerel).length-a.length;
+ if(!a.length){$('fs').textContent='Önce fotoğraf seç.';return}const t=a.map(([k,u])=>k+' '+u).join('\n');
+ try{await navigator.clipboard.writeText(t);$('fs').textContent=a.length+' seçim kopyalandı. Claude sohbetine yapıştır.'+(kendi?' Kendi eklediğin '+kendi+' resim buna dahil değil, onları sohbete ayrıca gönder.':'')}
+ catch{$('wo').hidden=false;$('wo').value=t;$('wo').select();$('fs').textContent='Kutudaki yazının tamamını kopyalayıp Claude sohbetine yapıştır.'}};
 const drop=id=>assets?.delete(id).catch(()=>{});
 $('qf').onsubmit=async e=>{e.preventDefault();if(busy)return;
  if(!db||!assets){$('fm').textContent='Resim yükleme burada açık değil. Sayfayı, sahibi olan Claude hesabıyla açman gerekiyor.';return}
