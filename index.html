@@ -445,7 +445,7 @@ function next(){const r=run,t0=performance.now();(function dene(){
  let i=deck.length-1;while(i>=0&&!hazirMi(deck[i]))i--;
  if(i<0){const y=deck;refill();i=deck.length-1;while(i>=0&&(!hazirMi(deck[i])||deck[i].id===cur?.id))i--;if(i<0)deck=y.length?y:deck}
  const gec=performance.now()-t0;
- if(i<0&&gec<3000){frozen=Math.max(frozen,performance.now()+200);if(gec>250)$('ask').textContent='Resimler hazırlanıyor…';setTimeout(dene,50);return}
+ if(i<0&&gec<(aktif||kuyruk.length?3000:0)&&!deck.every(d=>adres(d).some(u=>depo.get(u)?.bozuk))){frozen=Math.max(frozen,performance.now()+200);if(gec>250)$('ask').textContent='Resimler hazırlanıyor…';setTimeout(dene,50);return}
  if(i<0){i=deck.findIndex(d=>d.b);if(i<0)i=deck.length-1}
  cur=deck.splice(i,1)[0];koy()})()}
 function koy(){
