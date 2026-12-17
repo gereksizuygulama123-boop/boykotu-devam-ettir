@@ -475,7 +475,7 @@ function pick(b,ok){
   if(up){frozen=performance.now()+480;$('bw').textContent=cheer[m];$('boom').hidden=false;$('boom').className='go';party(m);fanfare(streak);pop($('mult'))}}
  else{const had=mult()>1,dus=streak;streak=0;miss++;b.classList.add('bad');yuz('uzgun');$('two').querySelector('[data-ok="1"]').classList.add('good');$('say').textContent=had?'Combo bitti!':cur.b?cur.b[2]+' listede':'Doğrusu buydu';$('two').classList.add('ogren');dusus(dus)}
  hud();
- setTimeout(()=>{if(r!==run||left<=0)return;$('boom').hidden=true;if(!ok)$('say').textContent='';next()},up?480:ok?230:900);
+ setTimeout(()=>{if(r!==run||left<=0)return;$('boom').hidden=true;if(!ok){const y=$('say').textContent;setTimeout(()=>{if($('say').textContent===y)$('say').textContent=''},1000)}next()},up?480:ok?230:400);
 }
 function tick(){
  const n=performance.now();if(!document.hidden&&n>frozen)left-=Math.min(n-last,300);last=n;
