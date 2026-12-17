@@ -292,7 +292,8 @@ const SABIT={"kola-cocacola": "https://images.openfoodfacts.org/images/products/
 const url=u=>{if(/^img\/[a-z0-9-]+\.jpg$/.test(u)||/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(u))return u;try{const x=new URL(u);if(x.protocol==='https:'&&/^images\.open(food|beauty|products)facts\.org$/.test(x.hostname))return x.href.replace(/'/g,'%27')}catch{}return ''};
 let yerel={};try{yerel=JSON.parse(localStorage.getItem('foto')||'{}')||{}}catch{}
 let foto={...SABIT,...yerel};for(const k in foto)if(!foto[k]||!url(foto[k]))delete foto[k];
-const item=(q,ok)=>foto[anahtar(q,ok)]?'<img class="pic" alt="" draggable="false" data-b="'+B.indexOf(q)+'" data-o="'+(ok?1:0)+'" src="'+url(foto[anahtar(q,ok)])+'">':'<svg class="pic" viewBox="0 0 100 100" aria-hidden="true">'+shape[q[0]](ok?q[6]:q[3])+'</svg>';
+const cizim=(q,ok)=>'<svg class="pic" viewBox="0 0 100 100" aria-hidden="true">'+shape[q[0]](ok?q[6]:q[3])+'</svg>';
+const item=(q,ok)=>foto[anahtar(q,ok)]?'<img class="pic" alt="" loading="lazy" draggable="false" data-b="'+B.indexOf(q)+'" data-o="'+(ok?1:0)+'" src="'+url(foto[anahtar(q,ok)])+'">':cizim(q,ok);
 let hazir=true,karisik=true;try{hazir=localStorage.getItem('hazir')!=='0';karisik=localStorage.getItem('karisik')!=='0'}catch{}
 let qs=[],db=null,assets=null,shared=[],local=[],mine="",loaded=false,loadErr=false,sound=true;
 try{local=JSON.parse(localStorage.getItem('scores60')||'[]');sound=localStorage.getItem('snd')!=='0'}catch{}
@@ -420,7 +421,7 @@ function home(){
  $('start').textContent=loaded?($('res').hidden?'Başla':'Tekrar oyna'):'Yükleniyor…';
  $('src').textContent=!loaded?'':loadErr?'Kendi soruların yüklenemedi, hazır sorularla oynanıyor.':((hazir||!qs.length?B.length:0)+qs.length)+' soru hazır. Liste: boykot.co';
 }
-function ready(){loaded=true;home()}
+function ready(){loaded=true;home();hazirla()}
 
 /* oyun */
 let score,streak,left,last,timer,lock,deck,cur,hits,miss,top_,run=0;
@@ -428,14 +429,31 @@ function refill(){
  deck=shuffle([...(hazir||!qs.length?B.map((b,i)=>({id:'b'+i,prompt:b[1],b})):[]),...qs.map(q=>({...q}))]);
  if(cur&&deck.length>1&&deck.at(-1).id===cur.id)deck.unshift(deck.pop());
 }
-function preload(){const n=deck.at(-1);for(const i of n?.b?[foto[anahtar(n.b,true)],foto[anahtar(n.b,false)]]:[n?.right,n?.wrong])if(i)new Image().src=url(i)}
-function next(){
- if(!deck.length)refill();
- cur=deck.pop();if(!deck.length)refill();preload();
+/* resim deposu: hepsi önden iner ve bellekte tutulur; soru ancak iki resmi de hazırsa gelir */
+const depo=new Map(),kuyruk=[];let aktif=0;
+function sirala(u){if(!u||depo.has(u))return;const k={u,el:null,hazir:false,bozuk:false,n:0};depo.set(u,k);kuyruk.push(k);isle()}
+function isle(){while(aktif<6&&kuyruk.length){const k=kuyruk.shift(),m=new Image();let bitti=false;aktif++;k.n++;m.alt='';m.draggable=false;m.className='pic';
+  const son=ok=>{if(ok){k.el=m;k.hazir=true;k.bozuk=false}if(bitti)return;bitti=true;clearTimeout(z);aktif--;
+   if(!ok){if(k.n<4)setTimeout(()=>{kuyruk.push(k);isle()},600*k.n*k.n);if(k.n>1)k.bozuk=!k.hazir}isle()};
+  const z=setTimeout(()=>son(false),9000);m.onload=()=>(m.decode?m.decode():Promise.resolve()).then(()=>son(true),()=>son(true));m.onerror=()=>son(false);m.src=k.u}}
+const adres=d=>(d.b?[foto[anahtar(d.b,false)],foto[anahtar(d.b,true)]]:[d.wrong,d.right]).map(x=>x?url(x):'');
+const hazirMi=d=>adres(d).every(u=>!u||depo.get(u)?.hazir);
+function hazirla(){for(const d of shuffle([...(hazir||!qs.length?B.map(b=>({b})):[]),...qs]))adres(d).forEach(sirala)}
+/* hazır soru varsa onu ver; hiç yoksa saati durdurup en çok 3 saniye bekle, sonra çizimle devam et */
+function next(){const r=run,t0=performance.now();(function dene(){
+ if(r!==run)return;if(!deck.length)refill();
+ let i=deck.length-1;while(i>=0&&!hazirMi(deck[i]))i--;
+ if(i<0){const y=deck;refill();i=deck.length-1;while(i>=0&&(!hazirMi(deck[i])||deck[i].id===cur?.id))i--;if(i<0)deck=y.length?y:deck}
+ const gec=performance.now()-t0;
+ if(i<0&&gec<3000){frozen=Math.max(frozen,performance.now()+200);if(gec>250)$('ask').textContent='Resimler hazırlanıyor…';setTimeout(dene,50);return}
+ if(i<0){i=deck.findIndex(d=>d.b);if(i<0)i=deck.length-1}
+ cur=deck.splice(i,1)[0];koy()})()}
+function koy(){
+ const resimli=hazirMi(cur);
  $('ask').textContent=cur.prompt||'Doğrusu hangisi?';$('two').replaceChildren();$('two').classList.remove('ogren');
  for(const ok of karisik?shuffle([false,true]):[false,true]){
   const b=document.createElement('button');b.className='pick';b.dataset.ok=ok?1:0;
-  if(cur.b){const n=cur.b[ok?5:2];b.classList.add('urun');b.innerHTML=item(cur.b,ok)+'<span class="ad">'+kacis(n)+'</span><span class="et">'+(ok?'Listede değil':'Boykot listesinde')+'</span>';b.setAttribute('aria-label',n)}
+  if(cur.b){const n=cur.b[ok?5:2];b.classList.add('urun');const u=resimli&&adres(cur)[ok?1:0];b.innerHTML=(u?'':cizim(cur.b,ok))+'<span class="ad">'+kacis(n)+'</span><span class="et">'+(ok?'Listede değil':'Boykot listesinde')+'</span>';if(u)b.prepend(depo.get(u).el);b.setAttribute('aria-label',n)}
   else{const m=new Image();m.alt='';m.draggable=false;m.src=url(ok?cur.right:cur.wrong);b.append(m)}
   b.insertAdjacentHTML('beforeend','<svg class="mark y" viewBox="0 0 50 50"><circle cx="25" cy="25" r="25" fill="#17a865"/><path d="M13 26l9 9 16-18" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="mark n" viewBox="0 0 50 50"><circle cx="25" cy="25" r="25" fill="#d9263a"/><path d="M16 16l18 18M34 16L16 34" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>');
   b.onclick=()=>pick(b,ok);$('two').append(b)}
@@ -466,7 +484,7 @@ function tick(){
  $('air').style.height=Math.max(0,left/TOTAL*100)+'%';$('side').classList.toggle('low',s<=Math.min(15,TOTAL/4000));
  if(left<=0)end();
 }
-function start(){run++;score=streak=hits=miss=top_=0;left=TOTAL=sure*1000;frozen=0;$('boom').hidden=true;$('fx').replaceChildren();P=[];cur=null;deck=[];last=performance.now();$('say').textContent='';show('game');yuz('normal');hud();next();clearInterval(timer);timer=setInterval(tick,100);tick();basamak(0,0,.8);basamak(2,.11,.8);basamak(4,.22,1,.6)}
+function start(){run++;score=streak=hits=miss=top_=0;hazirla();left=TOTAL=sure*1000;frozen=0;$('boom').hidden=true;$('fx').replaceChildren();P=[];cur=null;deck=[];last=performance.now();$('say').textContent='';show('game');yuz('normal');hud();next();clearInterval(timer);timer=setInterval(tick,100);tick();basamak(0,0,.8);basamak(2,.11,.8);basamak(4,.22,1,.6)}
 function end(){
  clearInterval(timer);run++;left=0;
  const rec=score>0&&score>(ranks()[0]?.score||0);mine='';$('nmsg').textContent='';$('nb').hidden=false;$('home').classList.add('son');
@@ -478,13 +496,11 @@ function end(){
 $('start').onclick=basla;$('quit').onclick=end;
 
 /* resim açılmazsa çizime dön */
-document.addEventListener('error',e=>{const m=e.target;if(!m.matches?.('img.pic[data-b]'))return;const q=B[m.dataset.b],ok=m.dataset.o==='1';delete foto[anahtar(q,ok)];m.outerHTML=item(q,ok)},true);
-/* oyunda beklememek için fotoğrafları önden, sırayla indir */
-setTimeout(async()=>{for(const u of new Set(Object.values(foto)))await new Promise(y=>{const m=new Image();m.onload=m.onerror=y;m.src=url(u);setTimeout(y,6000)})},1200);
+document.addEventListener('error',e=>{const m=e.target;if(!m.matches?.('img.pic[data-b]'))return;const q=B[m.dataset.b],ok=m.dataset.o==='1';m.outerHTML=cizim(q,ok)},true);
 /* liste */
 const ciftler=()=>$('pairs').innerHTML=B.map(q=>'<div class="pr"><div>'+item(q,false)+'<strong>'+kacis(q[2])+'</strong><a href="https://www.boykot.co/d/'+q[4]+'" target="_blank" rel="noopener">Neden listede?</a></div><div>'+item(q,true)+'<strong>'+q[5]+'</strong><small>Alternatif</small></div></div>').join('');
-ciftler();const kaynak=()=>$('kaynak').hidden=!Object.values(foto).some(u=>u.startsWith('https'));kaynak();
-$('tolist').onclick=()=>show('ogr');$('oback').onclick=()=>show('home');
+const kaynak=()=>$('kaynak').hidden=!Object.values(foto).some(u=>u.startsWith('https'));kaynak();
+$('tolist').onclick=()=>{ciftler();show('ogr')};$('oback').onclick=()=>show('home');
 $('c1').checked=karisik;$('c2').checked=hazir;
 $('c1').onchange=e=>{karisik=e.target.checked;keep('karisik',karisik?1:0)};$('c2').onchange=e=>{hazir=e.target.checked;keep('hazir',hazir?1:0)};
 
