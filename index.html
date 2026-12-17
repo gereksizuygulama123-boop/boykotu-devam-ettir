@@ -111,7 +111,7 @@ button{border:0;cursor:pointer;min-height:44px;border-radius:16px;touch-action:m
 [data-m="3"] #mult{font-size:30px}[data-m="4"] #mult{font-size:35px}[data-m="5"] #mult{font-size:40px;background:var(--sun);color:var(--deep);animation:beat .5s infinite}
 [data-m="5"] .pick{border-color:var(--sun)}[data-m="5"] .pick.good{border-color:var(--ok)}
 @keyframes beat{50%{transform:scale(1.12)}}
-@keyframes yes{35%{transform:scale(1.06) rotate(-2deg)}70%{transform:scale(1.03) rotate(2deg)}}.pick.good{animation:yes .4s}
+@keyframes yes{35%{transform:scale(1.06) rotate(-2deg)}70%{transform:scale(1.03) rotate(2deg)}}.pick.good{animation:yes .22s}
 @keyframes no{25%,75%{transform:translateX(-9px)}50%{transform:translateX(9px)}}.pick.bad{animation:no .3s}
 #fx{position:absolute;inset:0;pointer-events:none;z-index:5;overflow:hidden}
 #cf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}
@@ -119,7 +119,7 @@ button{border:0;cursor:pointer;min-height:44px;border-radius:16px;touch-action:m
 #boom{position:absolute;inset:0;z-index:4;pointer-events:none;display:grid;place-content:center;justify-items:center;text-align:center;color:#fff}
 #boom svg{width:min(38vw,26vh,190px)}
 #bw{font-weight:800;line-height:1.1;font-size:clamp(40px,11vw,76px);color:var(--sun);-webkit-text-stroke:10px var(--deep);paint-order:stroke fill}
-@keyframes boom{0%{transform:scale(.2) rotate(-12deg)}55%{transform:scale(1.18) rotate(4deg)}}#boom.go>*{animation:boom .4s}
+@keyframes boom{0%{transform:scale(.2) rotate(-12deg)}55%{transform:scale(1.18) rotate(4deg)}}#boom.go>*{animation:boom .28s}
 @keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.15)}}.pop{animation:pop .3s}
 </style>
 <main class="game" id="game" hidden>
@@ -440,7 +440,7 @@ function next(){
   b.insertAdjacentHTML('beforeend','<svg class="mark y" viewBox="0 0 50 50"><circle cx="25" cy="25" r="25" fill="#17a865"/><path d="M13 26l9 9 16-18" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="mark n" viewBox="0 0 50 50"><circle cx="25" cy="25" r="25" fill="#d9263a"/><path d="M16 16l18 18M34 16L16 34" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>');
   b.onclick=()=>pick(b,ok);$('two').append(b)}
  [...$('two').children].forEach((b,i)=>{if(!cur.b)b.setAttribute('aria-label',(i+1)+'. resim')});
- lock=false;
+ setTimeout(()=>lock=false,90);
 }
 const mult=()=>Math.min(5,1+Math.floor(streak/3));
 function hud(){
@@ -454,10 +454,10 @@ function pick(b,ok){
   const m=mult(),g=$('game').getBoundingClientRect(),c=b.getBoundingClientRect(),x=c.left-g.left+c.width/2,y=c.top-g.top+c.height/2;
   up=m>was;shot(x,y,Math.min(160,14+streak*8),m,UP,m>2?6.3:3.6,380+m*90);plus(x,y,'+'+p);good(streak);pop($('score'));if(m===5&&!up&&streak%5===0){party(5);fanfare(streak)}
   $('say').textContent=m<5?(3-streak%3)+' doğru daha, x'+(m+1)+'!':'En yüksek combo!';
-  if(up){frozen=performance.now()+950;$('bw').textContent=cheer[m];$('boom').hidden=false;$('boom').className='go';party(m);fanfare(streak);pop($('mult'))}}
+  if(up){frozen=performance.now()+480;$('bw').textContent=cheer[m];$('boom').hidden=false;$('boom').className='go';party(m);fanfare(streak);pop($('mult'))}}
  else{const had=mult()>1,dus=streak;streak=0;miss++;b.classList.add('bad');yuz('uzgun');$('two').querySelector('[data-ok="1"]').classList.add('good');$('say').textContent=had?'Combo bitti!':cur.b?cur.b[2]+' listede':'Doğrusu buydu';$('two').classList.add('ogren');dusus(dus)}
  hud();
- setTimeout(()=>{if(r!==run||left<=0)return;$('boom').hidden=true;if(!ok)$('say').textContent='';next()},up?950:ok?600:1900);
+ setTimeout(()=>{if(r!==run||left<=0)return;$('boom').hidden=true;if(!ok)$('say').textContent='';next()},up?480:ok?230:900);
 }
 function tick(){
  const n=performance.now();if(!document.hidden&&n>frozen)left-=Math.min(n-last,300);last=n;
